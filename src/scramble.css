@@ -1,0 +1,48 @@
+.scramble-formula {
+  min-width: 0;
+  padding: 10px 0;
+  border-top: 1px solid #33343b;
+}
+.scramble-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  margin-bottom: 3px;
+}
+.scramble-title, .scramble-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.scramble-title {
+  color: #b8b9c4;
+  font-size: 12px;
+  font-weight: 600;
+}
+.scramble-origin, .scramble-feedback {
+  color: var(--muted);
+  font-size: 11px;
+}
+.scramble-copy {
+  justify-content: center;
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: #a6a7b3;
+  border-radius: 4px;
+}
+.scramble-copy:hover, .scramble-copy:focus-visible {
+  color: #e4d8ff;
+  background: #303039;
+}
+.scramble-moves {
+  display: block;
+  font: 500 13px/1.7 var(--mono);
+  word-spacing: 2px;
+  color: #e1e0e8;
+  user-select: text;
+  white-space: normal;
+}
+.scramble-feedback:not(:empty) { display: block; margin-top: 4px; }

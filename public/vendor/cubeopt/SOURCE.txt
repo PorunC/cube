@@ -1,0 +1,5 @@
+cube48opt2.mjs and cube48opt2.wasm originate from cubeopt-wasm by Chen Shuang.
+https://github.com/cs0x7f/cubeopt-wasm/tree/1733d1f1ca0e7e7d9860d2b70662336ab4e6ff41
+
+The upstream MIT license is included in LICENSE.
+Local change: the JavaScript pthread pool is limited to eight workers plus one coordinator.

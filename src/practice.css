@@ -1,0 +1,236 @@
+.practice-detail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.practice-heading,
+.practice-history-controls,
+.practice-commands,
+.practice-input-row,
+.practice-back,
+.practice-history h3 {
+  display: flex;
+  align-items: center;
+}
+
+.practice-heading {
+  justify-content: space-between;
+}
+
+.practice-detail h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.practice-history-controls,
+.practice-commands,
+.practice-input-row {
+  gap: 8px;
+}
+
+.practice-directions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border: 1px solid #383943;
+  border-radius: 7px;
+  background: #202127;
+}
+
+.practice-directions button,
+.practice-back {
+  background: transparent;
+  border: 0;
+  color: #a6a5b0;
+}
+
+.practice-directions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.practice-directions button[aria-pressed="true"] {
+  background: #37313f;
+  color: #d5baff;
+}
+
+.practice-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.practice-pad button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 39px;
+  border: 1px solid #3a3b45;
+  border-radius: 5px;
+  background: #26272e;
+  color: #edeaf3;
+}
+
+.practice-pad button:hover:not(:disabled) {
+  border-color: #9482ae;
+  background: #302f38;
+}
+
+.practice-pad i {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 2px;
+}
+
+.practice-pad b,
+.practice-trail-token,
+.practice-input-row input {
+  font-family: "SFMono-Regular", Consolas, monospace;
+}
+
+.practice-pad b {
+  min-width: 17px;
+  font-size: 14px;
+}
+
+.practice-pad span {
+  font-size: 11px;
+  color: #b3b2bd;
+}
+
+.practice-commands .command {
+  flex: 1;
+}
+
+.practice-form {
+  border-top: 1px solid #383943;
+  padding-top: 14px;
+}
+
+.practice-form label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 13px;
+  color: #ceccd7;
+}
+
+.practice-input-row input {
+  min-width: 0;
+  flex: 1;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid #3b3b45;
+  background: #202127;
+  color: #e9e6ee;
+  font-size: 14px;
+}
+
+.practice-input-row input:focus {
+  outline: 1px solid #ad89e9;
+  border-color: #ad89e9;
+}
+
+.practice-input-row input[aria-invalid="true"] {
+  border-color: #dc857e;
+}
+
+.practice-error {
+  color: #e89b94;
+  margin-top: 7px;
+  font-size: 12px;
+}
+
+.practice-back {
+  align-self: flex-start;
+  gap: 7px;
+  padding: 0;
+  font-size: 13px;
+}
+
+.practice-back:hover {
+  color: #d5baff;
+}
+
+.practice-sequence {
+  max-height: 130px;
+  overflow-y: auto;
+}
+
+.practice-history {
+  padding: 23px 0;
+}
+
+.practice-history h3 {
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.practice-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+}
+
+.practice-trail-token {
+  border: 1px solid #363740;
+  border-radius: 4px;
+  background: #23242a;
+  color: #c6c4d1;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+.practice-empty {
+  color: #8e8e9e;
+  font-size: 12px;
+}
+
+.practice-solvers .command {
+  color: #d5baff;
+  border-color: #51445f;
+}
+
+.practice-shuffles {
+  padding: 20px 0 15px;
+  border-bottom: 1px solid var(--line, #383943);
+}
+
+.practice-shuffles summary {
+  color: #a5a5b2;
+  font-size: 12px;
+}
+
+.practice-earlier,
+.practice-replay {
+  margin-top: 12px;
+}
+
+.practice-shuffles summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.practice-shuffles details[open] > summary {
+  margin-bottom: 9px;
+}
+
+.practice-earlier .practice-shuffle-entry {
+  padding: 14px 0 2px;
+  border-top: 1px solid var(--line, #383943);
+}
