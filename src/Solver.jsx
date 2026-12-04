@@ -6,6 +6,7 @@ import { Viewport } from './player.jsx';
 import CubeScanner from './CubeScanner.jsx';
 import SolverResult from './SolverResult.jsx';
 import { ScrambleFormula } from './ScrambleFormula.jsx';
+import { SolveTimer } from './SolveTimer.jsx';
 import './solver.css';
 
 const colorNames = { U: '黄', R: '蓝', F: '红', D: '白', L: '绿', B: '橙' };
@@ -131,11 +132,13 @@ export default function Solver() {
   const [scanning, setScanning] = useState(false);
   const [showCenters, setShowCenters] = useState(false);
   const [lastScramble,setLastScramble]=useState(null);
+  const [timerRound,setTimerRound]=useState(0);
   const {solution,mode,progress,busy,notice,cancel,invalidate,chooseMode,resolve,edit}=useSolverSession(state,'cfop');
   const centers = [...FACES].map((_, i) => state[i * 9 + 4]);
   const filled = [...state].filter(face => FACES.includes(face)).length;
   const uniform = centers.map(face => face.repeat(9)).join('');
   function change(next,message) {
+    setTimerRound(0);
     invalidate(message);
     setState(next);
   }
@@ -147,7 +150,9 @@ export default function Solver() {
     const tokens=scramble();
     const next=applyAlgorithm(uniform,tokens);
     setLastScramble({tokens,state:next});
-    change(next);
+    invalidate();
+    setState(next);
+    setTimerRound(round=>round+1);
   }
   return <>
     <ModeSelector mode={mode} select={chooseMode}/>
@@ -178,13 +183,14 @@ export default function Solver() {
         <div className="tool-section solver-tools">
           <h3>状态工具</h3>
           <div className="tool-row">
-            <button className="command" onClick={shuffle}><Shuffle size={15}/>随机打乱</button>
+            <button className="command" data-timer-space onClick={shuffle}><Shuffle size={15}/>随机打乱</button>
             <button className="command" onClick={() => {cancel();setScanning(true);}}><Camera size={15}/>扫描录入</button>
             <button className="command" onClick={() => change([...state].map((v, i) => i % 9 === 4 ? v : '?').join(''))}><Eraser size={15}/>清空</button>
             <button className="command" onClick={() => change(uniform)}><RotateCcw size={15}/>重置</button>
           </div>
         </div>
-        <button type="button" className="command primary solver-submit" onClick={()=>resolve()} disabled={busy}>
+        {timerRound > 0 && <SolveTimer key={timerRound}/>}
+        <button type="button" className="command primary solver-submit" onClick={()=>{setTimerRound(0);resolve();}} disabled={busy}>
           {busy ? <LoaderCircle size={16} className="solver-spinner"/> : <Sparkles size={16}/>}
           {busy ? '正在计算解法' : '开始求解'}
         </button>

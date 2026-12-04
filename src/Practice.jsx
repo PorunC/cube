@@ -5,6 +5,7 @@ import { COLORS, FACE_NAMES, FACES } from './diagrams.jsx';
 import { IconButton, PlaybackControls, TokenRow, Viewport, pretty, usePlayer } from './player.jsx';
 import { PracticeSolvePanel } from './Solver.jsx';
 import { ScrambleFormula } from './ScrambleFormula.jsx';
+import { SolveTimer } from './SolveTimer.jsx';
 import './practice.css';
 
 const modes = [
@@ -85,6 +86,7 @@ export default function Practice() {
   const [error, setError] = useState('');
   const [formula, setFormula] = useState(null);
   const [solveMode, setSolveMode] = useState(null);
+  const [timerRound, setTimerRound] = useState(0);
   const [showEarlier, setShowEarlier] = useState(false);
   const { frames, index, target } = timeline;
   const shuffles = useMemo(() => shuffleRecords(frames, index), [frames, index]);
@@ -114,8 +116,10 @@ export default function Practice() {
   function shuffle() {
     const tokens = scramble();
     setTimeline(current => appendTurns(current, tokens, false, tokens));
+    setTimerRound(round => round + 1);
   }
   function reset() {
+    setTimerRound(0);
     setTimeline(current => {
       const history = current.frames.slice(0, current.index + 1);
       history.push({ facelets: SOLVED, label: '复原' });
@@ -129,6 +133,7 @@ export default function Practice() {
       const tokens = parseAlgorithm(draft);
       if (!tokens.length) throw new Error('请输入公式');
       setError('');
+      setTimerRound(0);
       setFormula({ start: facelets, tokens });
     } catch (cause) {
       setError(cause.message);
@@ -138,6 +143,10 @@ export default function Practice() {
     if (tokens.length) setTimeline(current => appendTurns(current, tokens, false));
     setFormula(null);
     setSolveMode(null);
+  }
+  function openSolver(mode) {
+    setTimerRound(0);
+    setSolveMode(mode);
   }
   const recent = frames.slice(Math.max(1, index - 11), index + 1);
   if (solveMode) return <PracticeSolvePanel facelets={facelets} initialMode={solveMode}
@@ -150,34 +159,35 @@ export default function Practice() {
           <div className="tool-row practice-heading">
             <h2>转动控制</h2>
             <div className="practice-history-controls">
-              <IconButton icon={Undo2} label="撤销转动" disabled={!!direction || !index}
+              <IconButton icon={Undo2} label="撤销转动" data-timer-space disabled={!!direction || !index}
                 onClick={() => setTimeline(current => ({ ...current, target: current.index - 1 }))}/>
-              <IconButton icon={Redo2} label="重做转动" disabled={!!direction || index === frames.length - 1}
+              <IconButton icon={Redo2} label="重做转动" data-timer-space disabled={!!direction || index === frames.length - 1}
                 onClick={() => setTimeline(current => ({ ...current, target: current.index + 1 }))}/>
             </div>
           </div>
           <div className="practice-directions" role="group" aria-label="转动方向">
             {modes.map(([value, name, Icon]) =>
-              <button key={value} type="button" aria-pressed={value === suffix} onClick={() => setSuffix(value)}>
+              <button key={value} type="button" data-timer-space aria-pressed={value === suffix} onClick={() => setSuffix(value)}>
                 <Icon size={14}/>{name}
               </button>)}
           </div>
           <div className="turn-pad practice-pad">
-            {[...FACES].map(face => <button key={face} onClick={() => turn(face)} disabled={direction < 0}
+            {[...FACES].map(face => <button key={face} data-timer-space onClick={() => turn(face)} disabled={direction < 0}
               title={FACE_NAMES[face] + ' · ' + pretty(face + suffix)} aria-label={'转动 ' + face + suffix}>
               <i style={{backgroundColor: COLORS[facelets[FACES.indexOf(face) * 9 + 4]]}}/>
               <b>{pretty(face + suffix)}</b><span>{FACE_NAMES[face]}</span>
             </button>)}
           </div>
           <div className="tool-row practice-commands">
-            <button className="command" disabled={!!direction} onClick={shuffle}><Shuffle size={15}/>随机打乱</button>
+            <button className="command" data-timer-space disabled={!!direction} onClick={shuffle}><Shuffle size={15}/>随机打乱</button>
             <button className="command" disabled={!!direction || facelets === SOLVED} onClick={reset}><RotateCcw size={15}/>复原</button>
           </div>
+          {timerRound > 0 && <SolveTimer key={timerRound}/>}
           <div className="tool-row practice-commands practice-solvers" role="group" aria-label="求解当前局面">
-            <button className="command" disabled={!!direction} onClick={() => setSolveMode('cfop')}>
+            <button className="command" disabled={!!direction} onClick={() => openSolver('cfop')}>
               <Layers3 size={15}/>CFOP 求解
             </button>
-            <button className="command" disabled={!!direction} onClick={() => setSolveMode('optimal')}>
+            <button className="command" disabled={!!direction} onClick={() => openSolver('optimal')}>
               <Route size={15}/>最少步求解
             </button>
           </div>

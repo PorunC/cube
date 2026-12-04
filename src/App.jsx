@@ -128,7 +128,7 @@ function InfoModal({type,close}) {
   return <dialog ref={dialog} aria-modal="true" className="info-dialog" aria-labelledby="dialog-title" onCancel={close} onClick={e=>{if(e.target===dialog.current)close();}}>
     <div className="dialog-content"><header><h2 id="dialog-title">{title}</h2><IconButton icon={X} label="关闭" onClick={close}/></header>
       {type==='sources'? sources.map(([site,label,href])=><a key={href} className="source-link" href={href} target="_blank" rel="noreferrer"><span><b>{site}</b><small>{label}</small></span><ArrowUpRight size={16}/></a>) :
-        type==='shortcuts'?<div className="notation-table">{[['Space','播放 / 暂停'],['←','上一步'],['→','下一步'],['Esc','关闭弹窗或放大视图']].map(([k,v])=><div key={k}><kbd>{k}</kbd><span>{v}</span></div>)}</div>:
+        type==='shortcuts'?<div className="notation-table">{[['Space','随机打乱后，开始 / 停止计时'],['Space','公式回放时，播放 / 暂停'],['←','上一步'],['→','下一步'],['Esc','关闭弹窗或放大视图']].map(([k,v])=><div key={v}><kbd>{k}</kbd><span>{v}</span></div>)}</div>:
         <><p>正对要转动的那一面观察方向。</p><div className="notation-table">{[['R / L','右面 / 左面'],['U / D','上面 / 底面'],['F / B','前面 / 后面'],['R','右面顺时针转 90°'],['R′','右面逆时针转 90°'],['R2','右面转 180°'],['r / Rw','右侧两层一起转'],['M / E / S','中层，分别与 L、D、F 同向'],['x / y / z','整颗魔方，分别与 R、U、F 同向']].map(([k,v])=><div key={k}><kbd>{k}</kbd><span>{v}</span></div>)}</div></>}
     </div>
   </dialog>;
