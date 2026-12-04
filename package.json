@@ -7,7 +7,7 @@
     "test": "node --test",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "build:pages": "vite build --mode pages --base=/cube-pages/",
+    "build:pages": "vite build --mode pages --base=/cube/",
     "preview": "vite preview"
   },
   "dependencies": {
