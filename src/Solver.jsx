@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Camera, Check, CircleAlert, Eraser, Layers3, LoaderCircle, Palette, RotateCcw, Route, Settings2, Shuffle, Sparkles, X } from 'lucide-react';
 import { FACES, SOLVED, applyAlgorithm, scramble, solveWithMode } from './cube.js';
 import { COLORS, FACE_NAMES } from './diagrams.jsx';
+import { FACE_COLORS } from './face-colors.js';
 import { Viewport } from './player.jsx';
 import CubeScanner from './CubeScanner.jsx';
 import SolverResult from './SolverResult.jsx';
@@ -9,7 +10,6 @@ import { ScrambleFormula } from './ScrambleFormula.jsx';
 import { SolveTimer } from './SolveTimer.jsx';
 import './solver.css';
 
-const colorNames = { U: '黄', R: '蓝', F: '红', D: '白', L: '绿', B: '橙' };
 const normalizeColors = state => {
   const centers = [...FACES].map((_, i) => state[i * 9 + 4]);
   if (new Set(centers).size !== 6) throw new Error('六个面的中心颜色应各不相同');
@@ -84,7 +84,7 @@ function useSolverSession(state,initialMode) {
       const filled = [...state].filter(face => FACES.includes(face)).length;
       for (const face of FACES) {
         const count = [...state].filter(color => color === face).length;
-        if (count !== 9 && filled === 54) throw new Error(colorNames[face] + '色有 ' + count + ' 个色块，应为 9 个');
+        if (count !== 9 && filled === 54) throw new Error(FACE_COLORS[face].name + '色有 ' + count + ' 个色块，应为 9 个');
       }
       const result = cached.current.get(method) ?? await solveWithMode(normalizeColors(state),method,{
         signal:controller.signal,
@@ -169,14 +169,14 @@ export default function Solver() {
               const before = centers[i];
               const after = e.target.value;
               change([...state].map(color => color === before ? after : color === after ? before : color).join(''));
-            }}>{[...FACES].map(color => <option value={color} key={color}>{colorNames[color]}</option>)}</select></label>)}</div>}
+            }}>{[...FACES].map(color => <option value={color} key={color}>{FACE_COLORS[color].name}</option>)}</select></label>)}</div>}
           <div className="solver-swatches" aria-label="贴纸颜色">{[...FACES].map(face => {
             const count = [...state].filter(color => color === face).length;
             return <button type="button" className={'solver-swatch' + (selected === face ? ' active' : '')} key={face}
-              aria-label={colorNames[face] + '色，' + count + ' 格'} aria-pressed={selected === face}
-              onClick={() => setSelected(face)} title={colorNames[face] + '色'}>
+              aria-label={FACE_COLORS[face].name + '色，' + count + ' 格'} aria-pressed={selected === face}
+              onClick={() => setSelected(face)} title={FACE_COLORS[face].name + '色'}>
               <span className="solver-ink" style={{ background: COLORS[face] }}>{selected === face && <Check size={13} strokeWidth={3}/>}</span>
-              <span>{colorNames[face]}</span><small>{count}</small>
+              <span>{FACE_COLORS[face].name}</span><small>{count}</small>
             </button>;
           })}</div>
         </div>

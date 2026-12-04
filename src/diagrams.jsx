@@ -1,7 +1,9 @@
 import React from 'react';
+import { FACE_COLORS } from './face-colors.js';
+import { FACES } from './facelets.js';
 
-export const FACES = 'URFDLB';
-export const COLORS = { U: '#f6ce42', R: '#407ef0', F: '#ef504d', D: '#f3f3eb', L: '#36aa77', B: '#ff913c' };
+export { FACES };
+export const COLORS = Object.fromEntries([...FACES].map(face => [face, FACE_COLORS[face].swatch]));
 export const FACE_NAMES = { U: '上面', R: '右面', F: '前面', D: '底面', L: '左面', B: '后面' };
 export const STAGES = [
   { key: 'Cross', label: '底层十字', color: '#74a9f5' },

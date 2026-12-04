@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Check, ChevronLeft, ImagePlus, ScanLine, X } from 'lucide-react';
-import { FACE_NAMES } from './diagrams.jsx';
+import { FACES, FACE_NAMES } from './diagrams.jsx';
+import { FACE_COLORS } from './face-colors.js';
 
 // Each face is framed in the same orientation as its facelet array.
 const captureOrder = ['F', 'R', 'B', 'L', 'U', 'D'];
 const upperNeighbor = { F: '上面', R: '上面', B: '上面', L: '上面', U: '后面', D: '前面' };
-const standard = { U: [245, 218, 28], R: [28, 92, 210], F: [205, 34, 38], D: [230, 230, 224], L: [26, 155, 76], B: [245, 116, 18] };
-const faceIds = Object.keys(standard);
+const faceIds = [...FACES];
 
 // Lab chromaticity helps color matching tolerate shadows between faces.
 function lab(rgb) {
@@ -21,7 +21,7 @@ function lab(rgb) {
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
 
-const targets = Object.fromEntries(Object.entries(standard).map(([face, rgb]) => [face, lab(rgb)]));
+const targets = Object.fromEntries(faceIds.map(face => [face, lab(FACE_COLORS[face].sample)]));
 const distance = (a, b) => 0.32 * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 const nearest = (color, palette) => faceIds.reduce((best, face) => distance(color, palette[face]) < distance(color, palette[best]) ? face : best);
 

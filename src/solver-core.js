@@ -1,8 +1,8 @@
 import Cube from 'cubejs';
+import { FACE_COLORS } from './face-colors.js';
 import { FACES, SOLVED, applyAlgorithm, applyMove, invertAlgorithm, parseAlgorithm } from './facelets.js';
 
 const centersOf = state => [...FACES].map((_, i) => state[9 * i + 4]).join('');
-const colorNames = { U: '黄色', R: '蓝色', F: '红色', D: '白色', L: '绿色', B: '橙色' };
 let orientations;
 let initialized = false;
 
@@ -39,7 +39,7 @@ export function checkedState(facelets) {
   }
   for (const face of FACES) {
     const count = [...facelets].filter(color => color === face).length;
-    if (count !== 9) throw new Error(colorNames[face] + '有 ' + count + ' 个色块，应为 9 个');
+    if (count !== 9) throw new Error(FACE_COLORS[face].name + '色有 ' + count + ' 个色块，应为 9 个');
   }
   const alignment = orientationCorrections().get(centersOf(facelets));
   if (!alignment) throw new Error('请检查六个中心块的颜色和相对位置');

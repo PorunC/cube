@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { FACELETS, getMoveSpec, SOLVED } from './facelets.js';
+import { FACE_COLORS } from './face-colors.js';
 import { createCanvasPainter } from './cubePainter.js';
 import { drawTurnGuide } from './turnGuide.js';
 
-const COLORS = { U: '#f9d437', R: '#2486f6', F: '#f34b47', D: '#eff3f6', L: '#27b467', B: '#ff842c' };
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 const AXES = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: Z_AXIS };
 const DEFAULT_YAW = 0.66;
@@ -88,9 +88,9 @@ export function createCubeScene(host, onSticker) {
   const plastic = new THREE.MeshPhysicalMaterial({
     color: '#151b26', roughness: 0.34, metalness: 0.08, clearcoat: 0.50, clearcoatRoughness: 0.24,
   });
-  const materials = Object.fromEntries(Object.entries(COLORS).map(([face, color]) => [
+  const materials = Object.fromEntries(Object.entries(FACE_COLORS).map(([face, palette]) => [
     face, new THREE.MeshPhysicalMaterial({
-      color, roughness: 0.40, metalness: 0.025, clearcoat: 0.23, clearcoatRoughness: 0.32,
+      color: palette.material, roughness: 0.40, metalness: 0.025, clearcoat: 0.23, clearcoatRoughness: 0.32,
     }),
   ]));
   const blank = new THREE.MeshStandardMaterial({ color: '#777e87', roughness: 0.48 });
@@ -188,7 +188,7 @@ export function createCubeScene(host, onSticker) {
     for (const [index, sticker] of stickers.entries()) {
       const value = facelets?.[index];
       sticker.material = materials[value] ?? blank;
-      sticker.userData.fill = COLORS[value] ?? '#777e87';
+      sticker.userData.fill = FACE_COLORS[value]?.material ?? '#777e87';
     }
     motion = null;
     if (move?.token) {
