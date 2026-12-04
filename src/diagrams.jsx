@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { FACE_COLORS } from './face-colors.js';
 import { FACES } from './facelets.js';
 
@@ -40,8 +40,111 @@ export function IsoCube({ stage, facelets, size = 32 }) {
   </svg>;
 }
 
-export function CaseDiagram({ item, facelets }) {
+const PLL_EDGE_SLOTS = [
+  { slot: 'UB', side: 'B', stickers: [1, 46], point: [25.9, 14.2] },
+  { slot: 'UR', side: 'R', stickers: [5, 10], point: [37.6, 25.9] },
+  { slot: 'UF', side: 'F', stickers: [7, 19], point: [25.9, 37.6] },
+  { slot: 'UL', side: 'L', stickers: [3, 37], point: [14.2, 25.9] },
+];
+
+const PLL_CORNER_SLOTS = [
+  { slot: 'UBL', sides: ['B', 'L'], stickers: [0, 36, 47], point: [14.2, 14.2] },
+  { slot: 'UBR', sides: ['B', 'R'], stickers: [2, 11, 45], point: [37.6, 14.2] },
+  { slot: 'UFR', sides: ['F', 'R'], stickers: [8, 9, 20], point: [37.6, 37.6] },
+  { slot: 'UFL', sides: ['F', 'L'], stickers: [6, 18, 38], point: [14.2, 37.6] },
+];
+
+function pllPieceMoves(facelets) {
+  const edges = PLL_EDGE_SLOTS.flatMap(source => {
+    const side = source.stickers.map(index => facelets[index]).find(face => face !== 'U');
+    const target = PLL_EDGE_SLOTS.find(candidate => candidate.side === side);
+    return target && target.slot !== source.slot
+      ? [{ type: 'edge', from: source.slot, to: target.slot, start: source.point, end: target.point }]
+      : [];
+  });
+  const corners = PLL_CORNER_SLOTS.flatMap(source => {
+    const sides = source.stickers.map(index => facelets[index]).filter(face => face !== 'U').sort();
+    const target = PLL_CORNER_SLOTS.find(candidate =>
+      [...candidate.sides].sort().join('') === sides.join(''));
+    return target && target.slot !== source.slot
+      ? [{ type: 'corner', from: source.slot, to: target.slot, start: source.point, end: target.point }]
+      : [];
+  });
+  return [...edges, ...corners];
+}
+
+function arrowPath(move, reciprocal) {
+  const [startX, startY] = move.start;
+  const [endX, endY] = move.end;
+  const dx = endX - startX;
+  const dy = endY - startY;
+  const length = Math.hypot(dx, dy);
+  const ux = dx / length;
+  const uy = dy / length;
+  const lane = reciprocal ? 1.5 : 0;
+  const laneX = -uy * lane;
+  const laneY = ux * lane;
+  return `M ${startX + ux * 2 + laneX} ${startY + uy * 2 + laneY} L ${endX - ux * 3 + laneX} ${endY - uy * 3 + laneY}`;
+}
+
+function PllPermutationDiagram({ facelets, caseId, compact }) {
+  const markerPrefix = useId().replaceAll(':', '');
+  const edgeMarker = markerPrefix + '-edge';
+  const cornerMarker = markerPrefix + '-corner';
+  const moves = pllPieceMoves(facelets);
+  const color = index => COLORS[facelets[index]];
+  const list = moves.map(move => <li key={move.type + move.from}>
+    <span className={'pll-move-type ' + move.type}>{move.type === 'edge' ? '棱' : '角'}</span>
+    <code>{move.from}<span>→</span>{move.to}</code>
+  </li>);
+
+  return <div className={'pll-permutation-diagram ' + (compact ? 'compact' : 'full')}>
+    <svg viewBox="0 0 76 52" role="img"
+      aria-label={caseId + ' 顶层换位图，箭头从当前块位置指向目标位置'}>
+      <title>{caseId} 顶层棱角块换位方向</title>
+      <defs>
+        <marker id={edgeMarker} markerWidth="4" markerHeight="4" refX="3.4" refY="2" orient="auto">
+          <path d="M 0 0 L 4 2 L 0 4 Z" fill="#7457c1"/>
+        </marker>
+        <marker id={cornerMarker} markerWidth="4" markerHeight="4" refX="3.4" refY="2" orient="auto">
+          <path d="M 0 0 L 4 2 L 0 4 Z" fill="#168b7b"/>
+        </marker>
+      </defs>
+      {Array.from({length:9}, (_,i) =>
+        <rect key={i} x={9+i%3*11.7} y={9+Math.floor(i/3)*11.7}
+          width="10.4" height="10.4" rx="1.1" fill={color(i)}/>)}
+      {[0,1,2].map(i=><React.Fragment key={i}>
+        <rect x={9+i*11.7} y="3.7" width="10.4" height="3" rx=".8" fill={color(47-i)}/>
+        <rect x={9+i*11.7} y="45.2" width="10.4" height="3" rx=".8" fill={color(18+i)}/>
+        <rect x="3.7" y={9+i*11.7} width="3" height="10.4" rx=".8" fill={color(36+i)}/>
+        <rect x="45.2" y={9+i*11.7} width="3" height="10.4" rx=".8" fill={color(11-i)}/>
+      </React.Fragment>)}
+      {moves.map(move => {
+        const reciprocal = moves.some(candidate => candidate.type === move.type &&
+          candidate.from === move.to && candidate.to === move.from);
+        return <path key={move.type + move.from}
+        data-piece-type={move.type} data-from-slot={move.from} data-to-slot={move.to}
+        d={arrowPath(move, reciprocal)} fill="none"
+        stroke={move.type === 'edge' ? '#6748b2' : '#087b70'} strokeWidth="1.35"
+        strokeLinecap="round" markerEnd={`url(#${move.type === 'edge' ? edgeMarker : cornerMarker})`}>
+        <title>{move.type === 'edge' ? '棱' : '角'} {move.from} → {move.to}</title>
+      </path>;
+      })}
+      <path d="M 55 17 H 63" stroke="#6748b2" strokeWidth="1.3" markerEnd={`url(#${edgeMarker})`}/>
+      <text x="66" y="19.5" fill="#c9b6f3" fontSize="7.5">棱</text>
+      <path d="M 55 34 H 63" stroke="#087b70" strokeWidth="1.3" markerEnd={`url(#${cornerMarker})`}/>
+      <text x="66" y="36.5" fill="#85d7c8" fontSize="7.5">角</text>
+    </svg>
+    {!compact && <div className="pll-move-list" aria-label="棱块与角块的目标位置">
+      <strong>换位方向</strong>
+      {list.length ? <ul>{list}</ul> : <span className="pll-move-list-empty">顶层块已归位</span>}
+    </div>}
+  </div>;
+}
+
+export function CaseDiagram({ item, facelets, compact = true }) {
   if (item.stage === 'F2L' || item.stage === 'Cross') return <IsoCube facelets={facelets} size={46} />;
+  if (item.stage === 'PLL') return <PllPermutationDiagram facelets={facelets} caseId={item.nickname} compact={compact}/>;
   const top = facelets[4];
   const color = index => (item.stage === 'OLL' && facelets[index] !== top ? '#484c54' : COLORS[facelets[index]]);
   return <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">

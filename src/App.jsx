@@ -97,7 +97,7 @@ function Library({stage,selected,choose,favoriteOnly,favorites,toggleFavorite,do
     <div className="case-grid">{visible.map(a=>{
       const active=selected===a.id && !favoriteOnly;
       return <div key={a.id} className={'case-card '+(active?'active':'')}><button className="case-select" onClick={()=>choose(a)} aria-label={'选择 '+displayId(a)+' '+a.name} aria-pressed={active}>
-        <div className="diagram"><CaseDiagram item={a} facelets={startOf[a.id]}/></div>
+        <div className={'diagram'+(a.stage==='PLL'?' diagram-pll':'')}><CaseDiagram item={a} facelets={startOf[a.id]}/></div>
         <div className="case-text"><strong>{displayId(a)}</strong><span>{a.name}</span></div>
       </button>
       <button className={'card-star '+(favorites.includes(a.id)?'starred':'')} title={favorites.includes(a.id)?'取消收藏':'收藏公式'} aria-label={(favorites.includes(a.id)?'取消收藏 ':'收藏 ')+displayId(a)} onClick={()=>toggleFavorite(a.id)}><Star size={13}/></button>

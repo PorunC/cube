@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Check, ChevronDown, Copy, Expand, Grid2X2, Layers3, Minimize, Pause, Play, Repeat2, RotateCcw, Settings2, SkipBack, SkipForward, Star, StepBack, StepForward } from 'lucide-react';
 import CubeView from './CubeView.jsx';
 import { applyMove, invertMove } from './cube.js';
-import { CubeNet, STAGES } from './diagrams.jsx';
+import { CaseDiagram, CubeNet, STAGES } from './diagrams.jsx';
 
 export function IconButton({ icon: Icon, label, size = 17, className = '', ...props }) {
   return <button type="button" className={'icon-button '+className} title={label} aria-label={label} {...props}><Icon size={size} strokeWidth={1.7}/></button>;
@@ -181,6 +181,7 @@ export function CasePlayer({item, start, favored, onFavorite, onFinish}) {
       </div>
       <h2>{displayId(item)}</h2>
       <div className="case-subtitle">{item.name}{item.nickname && item.nickname!==item.name && item.stage!=='PLL' && <><i/> <span lang="en">{item.nickname}</span></>}</div>
+      {item.stage==='PLL' && <CaseDiagram item={item} facelets={start} compact={false}/>}
       <div className="notation-label"><span><Layers3 size={14}/>转动公式</span><button onClick={copy} title="复制公式" aria-label="复制公式">{copied?<Check size={14}/>:<Copy size={14}/>} {copied?'已复制':copyError?'复制失败':''}</button></div>
       <TokenRow p={p}/>
       <PlaybackControls p={p}/>
