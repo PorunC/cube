@@ -181,7 +181,7 @@ export function CasePlayer({item, start, favored, onFavorite, onFinish}) {
       </div>
       <h2>{displayId(item)}</h2>
       <div className="case-subtitle">{item.name}{item.nickname && item.nickname!==item.name && item.stage!=='PLL' && <><i/> <span lang="en">{item.nickname}</span></>}</div>
-      {item.stage==='PLL' && <CaseDiagram item={item} facelets={start} compact={false}/>}
+      <CaseDiagram item={item} facelets={start} compact={false}/>
       <div className="notation-label"><span><Layers3 size={14}/>转动公式</span><button onClick={copy} title="复制公式" aria-label="复制公式">{copied?<Check size={14}/>:<Copy size={14}/>} {copied?'已复制':copyError?'复制失败':''}</button></div>
       <TokenRow p={p}/>
       <PlaybackControls p={p}/>

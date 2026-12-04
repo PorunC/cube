@@ -22,7 +22,7 @@ function tile(face, row, col, pad = 0.07) {
   ).join(' ');
 }
 
-export function IsoCube({ stage, facelets, size = 32 }) {
+export function IsoCube({ stage, facelets, size = 32, label }) {
   const color = STAGES.find(s => s.key === stage)?.color || '#aa8bf5';
   function fill(f, r, c) {
     if (facelets) {
@@ -33,7 +33,9 @@ export function IsoCube({ stage, facelets, size = 32 }) {
       stage === 'F2L' ? f > 0 && r > 0 : stage === 'OLL' ? f === 0 : f === 0 || r === 0;
     return lit ? color : f === 1 ? '#41434d' : f === 2 ? '#535660' : '#656772';
   }
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 36 38">
+  return <svg width={size} height={size} viewBox="0 0 36 38"
+    role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+    {label && <title>{label}</title>}
     {[0,1,2].flatMap(f => Array.from({length:9}, (_, i) =>
       <polygon key={f*9+i} points={tile(f, Math.floor(i/3), i%3)} fill={fill(f,Math.floor(i/3),i%3)} />
     ))}
@@ -143,11 +145,25 @@ function PllPermutationDiagram({ facelets, caseId, compact }) {
 }
 
 export function CaseDiagram({ item, facelets, compact = true }) {
-  if (item.stage === 'F2L' || item.stage === 'Cross') return <IsoCube facelets={facelets} size={46} />;
+  if (item.stage === 'F2L' || item.stage === 'Cross') {
+    if (compact) return <IsoCube facelets={facelets} size={46} />;
+    const label = item.stage === 'Cross' ? '底层十字案例起始状态' : '前两层案例起始状态';
+    const description = item.stage === 'Cross'
+      ? '观察底面十字棱块的位置'
+      : '观察底层角块与中层棱块的位置';
+    return <div className="case-diagram-card full">
+      <div className="case-diagram-art cube"><IsoCube facelets={facelets} size={148} label={label} /></div>
+      <div className="case-diagram-caption"><strong>案例观察</strong><span>{description}</span></div>
+    </div>;
+  }
   if (item.stage === 'PLL') return <PllPermutationDiagram facelets={facelets} caseId={item.nickname} compact={compact}/>;
   const top = facelets[4];
   const color = index => (item.stage === 'OLL' && facelets[index] !== top ? '#484c54' : COLORS[facelets[index]]);
-  return <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+  const size = compact ? 52 : 184;
+  const diagram = <svg width={size} height={size} viewBox="0 0 52 52"
+    role={compact ? undefined : 'img'} aria-hidden={compact ? 'true' : undefined}
+    aria-label={compact ? undefined : 'OLL 案例顶面定向与四侧上层色块'}>
+    {!compact && <title>OLL 案例顶面定向与四侧上层色块</title>}
     {Array.from({length:9}, (_,i) => <rect key={i} x={9+i%3*11.7} y={9+Math.floor(i/3)*11.7} width="10.4" height="10.4" rx="1.1" fill={color(i)} />)}
     {[0,1,2].map(i=><React.Fragment key={i}>
       <rect x={9+i*11.7} y="3.7" width="10.4" height="3" rx=".8" fill={color(47-i)}/>
@@ -156,6 +172,11 @@ export function CaseDiagram({ item, facelets, compact = true }) {
       <rect x="45.2" y={9+i*11.7} width="3" height="10.4" rx=".8" fill={color(11-i)}/>
     </React.Fragment>)}
   </svg>;
+  if (compact) return diagram;
+  return <div className="case-diagram-card full">
+    <div className="case-diagram-art top">{diagram}</div>
+    <div className="case-diagram-caption"><strong>顶层定向</strong><span>四侧色条辅助辨认顶层块朝向</span></div>
+  </div>;
 }
 
 export function CubeNet({ facelets, onSticker }) {

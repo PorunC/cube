@@ -167,6 +167,14 @@ h1 { font-size: 30px; line-height: 1.3; font-weight: 680; }
 .pll-permutation-diagram.compact svg { display: block; width: 72px; height: auto; overflow: visible; }
 .pll-permutation-diagram.full { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 10px; border: 1px solid #35343c; border-radius: 6px; background: #191a20; }
 .pll-permutation-diagram.full svg { display: block; flex: none; width: 220px; height: auto; overflow: visible; }
+.case-diagram-card.full { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 10px; border: 1px solid #35343c; border-radius: 6px; background: #191a20; }
+.case-diagram-art { flex: none; display: grid; place-items: center; }
+.case-diagram-art.cube { width: 148px; }
+.case-diagram-art.top { width: 184px; }
+.case-diagram-art svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.case-diagram-caption { min-width: 0; display: grid; gap: 6px; align-content: center; }
+.case-diagram-caption strong { color: #a9a7b3; font-size: 11px; font-weight: 550; }
+.case-diagram-caption span { color: #d0ced8; font-size: 11px; line-height: 1.55; }
 .pll-move-list { min-width: 0; flex: 1; display: grid; gap: 6px; align-content: center; }
 .pll-move-list > strong { color: #a9a7b3; font-size: 11px; font-weight: 550; }
 .pll-move-list ul { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -233,6 +241,6 @@ kbd { font: 12px var(--mono); color: #d2b7ff; white-space: nowrap; border: 1px s
   .library { margin-top: 21px; }.library-bar { margin-bottom: 12px; }.section-title h2 { font-size: 17px; }.search-field input { width: 86px; }.library-tools { gap: 5px; }
 }
 @media (max-width:540px) { .case-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.case-text strong { font-size: 14px; }.case-card,.case-select { min-height: 72px; }.diagram { width: 43px; }.diagram svg { height: 43px; }.top-actions .icon-button { width: 22px; }.case-select { padding-right: 19px; } }
-@media (max-width:540px) { .diagram.diagram-pll { width: 58px; }.pll-permutation-diagram.compact svg { width: 58px; }.pll-permutation-diagram.full { gap: 5px; padding: 7px 5px; }.pll-permutation-diagram.full svg { width: 172px; }.pll-move-list ul { grid-template-columns: 1fr; gap: 3px; }.pll-move-list code { font-size: 9px; } }
+@media (max-width:540px) { .diagram.diagram-pll { width: 58px; }.pll-permutation-diagram.compact svg { width: 58px; }.pll-permutation-diagram.full,.case-diagram-card.full { gap: 5px; padding: 7px 5px; }.pll-permutation-diagram.full svg { width: 172px; }.case-diagram-art.cube { width: 118px; }.case-diagram-art.top { width: 142px; }.case-diagram-caption { gap: 4px; }.case-diagram-caption strong,.case-diagram-caption span { font-size: 10px; }.pll-move-list ul { grid-template-columns: 1fr; gap: 3px; }.pll-move-list code { font-size: 9px; } }
 @media (max-width:430px) { .stage { justify-content: center; padding: 5px 2px; gap: 5px; }.stage-glyph { width: 20px; }.stage-glyph svg { width: 20px; }.section-title { gap: 5px; }.library-bar { flex-wrap: wrap; }.filter-select select { max-width: 98px; }.library-tools { font-size: 11px; }.search-field { padding: 0 6px; gap: 4px; }.search-field input { width: 65px; }.viewport { min-height: 250px; }.viewport-expanded { min-height: 0; } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition-duration: 0s !important; } }
