@@ -234,3 +234,185 @@
   padding: 14px 0 2px;
   border-top: 1px solid var(--line, #383943);
 }
+
+/* Timed practice keeps the current scramble and cube on one visual axis. */
+.practice-studio {
+  width: min(100%, 1150px);
+  margin: 0 auto;
+  display: grid;
+  gap: clamp(13px, 2.3vh, 23px);
+}
+.practice-round-head {
+  width: 100%;
+  min-width: 0;
+}
+.practice-featured-shuffle {
+  position: relative;
+  padding: clamp(12px, 2vh, 20px) clamp(15px, 2.4vw, 28px);
+  border: 1px solid #3c3946;
+  border-radius: 9px;
+  background: linear-gradient(112deg, #201e27, #1a1b20 65%, #1d2025);
+  box-shadow: 0 10px 38px #08080b26, inset 0 1px #fff04;
+  animation: scramble-card-in 320ms cubic-bezier(.2,.75,.25,1);
+}
+.practice-featured-shuffle .scramble-heading {
+  min-height: 30px;
+  margin-bottom: 8px;
+}
+.practice-featured-shuffle .scramble-title {
+  gap: 8px;
+  color: #ded8eb;
+  font-size: clamp(14px, 1.4vw, 17px);
+}
+.practice-featured-shuffle .scramble-title svg { width: 17px; height: 17px; color: #baa1ea; }
+.practice-featured-shuffle .scramble-origin { font-size: 11px; color: #898794; }
+.practice-featured-shuffle .scramble-copy { width: 32px; height: 32px; }
+.practice-featured-shuffle .scramble-moves {
+  max-height: 2.8em;
+  overflow: auto;
+  color: #f0edf7;
+  font-size: clamp(16px, 1.65vw, 20px);
+  font-weight: 550;
+  line-height: 1.62;
+  letter-spacing: .015em;
+  word-spacing: .14em;
+  scrollbar-width: thin;
+}
+.practice-round-head .practice-replay {
+  padding-top: 10px;
+  border-top: 1px solid #35333b;
+}
+.practice-round-head .practice-replay > summary {
+  color: #aaa4b4;
+  font-size: 11px;
+}
+.practice-arena {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(300px, clamp(340px, 43vh, 490px)) auto;
+  justify-items: center;
+  overflow: hidden;
+  border: 1px solid #35353d;
+  border-radius: 9px;
+  background: #1b1d23;
+}
+.practice-arena > .viewport {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background-color: #1b1d23;
+}
+.practice-arena > .viewport .scene-surface {
+  inset: 8px;
+}
+.practice-round-footer {
+  width: 100%;
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px clamp(14px, 2vw, 23px);
+  border-top: 1px solid #34353c;
+  background: #1a1b20;
+}
+.practice-timing {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.practice-timing .solve-timer {
+  width: fit-content;
+  min-width: 224px;
+  min-height: 44px;
+  gap: 12px;
+  padding: 7px 11px;
+  border-color: #3d3a46;
+  background: #23222a;
+}
+.practice-timing .solve-timer-info { display: flex; align-items: center; gap: 8px; }
+.practice-timing .solve-timer-info .solve-timer-state,
+.practice-timing .solve-timer-hint { font-size: 10px; }
+.practice-timing .solve-timer-time { font-size: 19px; }
+.practice-timing .solve-timer-control { display: none; }
+.practice-previous-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  color: #9e9aa8;
+  font-size: 11px;
+  animation: scramble-card-in 240ms ease-out;
+}
+.practice-previous-result > span { display: inline-flex; align-items: center; gap: 5px; }
+.practice-previous-result > svg { color: #baa1ea; }
+.practice-previous-result strong { color: #e2d7f3; font: 600 15px var(--mono); font-variant-numeric: tabular-nums; }
+.practice-round-commands { flex: none; }
+.practice-round-commands .command { min-width: 106px; }
+.practice-controls {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,.9fr);
+  align-items: start;
+  gap: 13px;
+}
+.practice-manual,
+.practice-extra {
+  min-width: 0;
+  padding: 15px 17px;
+  border: 1px solid #303138;
+  border-radius: 7px;
+  background: #1b1c20;
+}
+.practice-manual { display: grid; gap: 12px; }
+.practice-manual .practice-heading { color: #dedce6; }
+.practice-manual .practice-heading h2,
+.practice-extra > h2 { font-size: 14px; font-weight: 600; }
+.practice-manual .practice-pad { grid-template-columns: repeat(6, minmax(0,1fr)); gap: 5px; }
+.practice-manual .practice-pad button { min-height: 38px; gap: 4px; flex-wrap: wrap; }
+.practice-manual .practice-pad span { display: none; }
+.practice-extra { display: grid; gap: 12px; }
+.practice-extra .practice-form { margin: 0; }
+.practice-extra .practice-solvers { margin: 0; }
+.practice-controls .practice-directions button { min-height: 28px; }
+.practice-studio .practice-history { padding: 15px 2px 22px; }
+.practice-history h3 { color: #c8c4d0; }
+@keyframes scramble-card-in {
+  from { opacity: .45; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (min-width: 1250px) and (min-height: 720px) {
+  .practice-studio { gap: 13px; }
+  .practice-arena { grid-template-rows: minmax(305px, 39vh) auto; }
+  .practice-featured-shuffle { padding-top: 12px; padding-bottom: 13px; }
+}
+@media (max-width: 760px) {
+  .practice-studio { gap: 12px; }
+  .practice-featured-shuffle { padding: 10px 12px; }
+  .practice-featured-shuffle .scramble-heading { margin-bottom: 6px; }
+  .practice-featured-shuffle .scramble-moves { font-size: clamp(14px, 3.9vw, 18px); line-height: 1.55; }
+  .practice-arena { grid-template-rows: minmax(248px, 40svh) auto; }
+  .practice-round-footer { min-height: 60px; padding: 7px 10px; gap: 8px; }
+  .practice-timing { gap: 6px; }
+  .practice-timing .solve-timer { min-width: 0; min-height: 40px; gap: 7px; padding: 5px 8px; }
+  .practice-timing .solve-timer-info { gap: 5px; }
+  .practice-timing .solve-timer-label h3 { font-size: 11px; }
+  .practice-timing .solve-timer-time { font-size: 16px; }
+  .practice-timing .solve-timer-info .solve-timer-state { display: none; }
+  .practice-round-commands { gap: 5px; }
+  .practice-round-commands .command { min-width: 0; min-height: 34px; padding: 0 8px; font-size: 11px; gap: 5px; }
+  .practice-controls { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .practice-manual, .practice-extra { padding: 12px; }
+}
+@media (max-width: 390px) {
+  .practice-arena { grid-template-rows: minmax(230px, 36svh) auto; }
+  .practice-round-footer { align-items: flex-start; flex-direction: column; }
+  .practice-round-commands { width: 100%; }
+  .practice-round-commands .command { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-featured-shuffle, .practice-previous-result { animation: none; }
+}

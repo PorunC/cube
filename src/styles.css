@@ -17,6 +17,7 @@ button:not(:disabled), a, select { transition: background-color .15s, border-col
 a { color: inherit; }
 svg { flex-shrink: 0; display: block; }
 h1,h2,h3,p { margin: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 input,select,textarea { color: inherit; min-width: 0; }
 select option { background: #222329; color: #eee; }
 .app { min-height: 100dvh; }

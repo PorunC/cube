@@ -32,7 +32,10 @@ const orbit = <div className="timer-orbit" aria-hidden="true">
   </svg>
 </div>;
 
-export function SolveTimer() {
+// A practice round may be replaced while its stop key is still down.
+let awaitingStopRelease = false;
+
+export function SolveTimer({ onRoundComplete }) {
   const [phase,setPhase] = useState('ready');
   const [expanded,setExpanded] = useState(false);
   const [hundredths,setHundredths] = useState(0);
@@ -41,7 +44,10 @@ export function SolveTimer() {
   const returnFocus = useRef(null);
   const held = useRef(null);
   const started = useRef(null);
-  const finished = useRef(false);
+  const finished = useRef(null);
+  const reported = useRef(false);
+  const complete = useRef(onRoundComplete);
+  complete.current = onRoundComplete;
   const origin = useRef(null);
 
   const arm = useCallback(source => {
@@ -63,25 +69,19 @@ export function SolveTimer() {
     const rect = card.current.getBoundingClientRect();
     origin.current = {'--timer-origin-x':rect.left+rect.width/2+'px','--timer-origin-y':rect.top+rect.height/2+'px'};
     returnFocus.current = document.activeElement;
-    // Mount within the release gesture so the browser can grant fullscreen.
     flushSync(()=>{setPhase('running');setExpanded(true);});
-    const el = stage.current;
-    el.focus({preventScroll:true});
-    try {
-      if (!document.fullscreenElement && document.fullscreenEnabled) el.requestFullscreen()?.catch(()=>{});
-    } catch { /* The viewport-sized timer remains usable when fullscreen is restricted. */ }
+    stage.current.focus({preventScroll:true});
   }, []);
 
   const stop = useCallback(() => {
-    if (started.current === null || finished.current) return;
-    finished.current = true;
-    setHundredths(Math.floor((performance.now()-started.current)/10));
+    if (started.current === null || finished.current !== null) return;
+    finished.current = Math.floor((performance.now()-started.current)/10);
+    setHundredths(finished.current);
     setPhase('stopped');
   }, []);
 
   const close = useCallback(() => {
     stop();
-    if (stage.current && document.fullscreenElement === stage.current) document.exitFullscreen().catch(()=>{});
     setExpanded(false);
   }, [stop]);
 
@@ -89,7 +89,7 @@ export function SolveTimer() {
     if (phase !== 'running') return;
     let frame;
     function tick() {
-      if (finished.current) return;
+      if (finished.current !== null) return;
       setHundredths(Math.floor((performance.now()-started.current)/10));
       frame=requestAnimationFrame(tick);
     }
@@ -110,18 +110,22 @@ export function SolveTimer() {
     const overflow=document.body.style.overflow;
     root.inert=true;
     document.body.style.overflow='hidden';
-    function changed() { if (!document.fullscreenElement) close(); }
-    document.addEventListener('fullscreenchange',changed);
     return ()=>{
-      document.removeEventListener('fullscreenchange',changed);
       root.inert=previousInert;
       document.body.style.overflow=overflow;
       if (returnFocus.current?.isConnected) returnFocus.current.focus({preventScroll:true});
     };
-  },[expanded,close]);
+  },[expanded]);
+
+  useEffect(()=>{
+    if (expanded || finished.current === null || reported.current) return;
+    reported.current = true;
+    complete.current?.(formatTime(finished.current));
+  },[expanded]);
 
   useEffect(()=>{
     let spaceDown=false;
+    let pressedOn=null;
     const isSpace=e=>e.code==='Space' || e.key===' ';
     const consume=e=>{e.preventDefault();e.stopImmediatePropagation();};
     function down(e) {
@@ -131,19 +135,24 @@ export function SolveTimer() {
         return;
       }
       if (!isSpace(e)) return;
+      if (awaitingStopRelease && e.repeat) {consume(e);return;}
+      if (!e.repeat) awaitingStopRelease=false;
       if (spaceDown || e.repeat) {if (spaceDown || stage.current) consume(e);return;}
       if (!stage.current && !acceptsSpace(e)) return;
       consume(e);
       spaceDown=true;
-      if (stage.current) stop();
-      else arm('space');
+      if (stage.current) {awaitingStopRelease=true;stop();}
+      else {pressedOn=e.target;arm('space');}
     }
     function up(e) {
-      if (!isSpace(e) || !spaceDown) return;
+      if (!isSpace(e) || (!spaceDown && !awaitingStopRelease)) return;
+      const canStart = held.current==='space' && !document.hidden &&
+        e.target===pressedOn && acceptsSpace(e);
       consume(e);
+      awaitingStopRelease=false;
       spaceDown=false;
       if (held.current==='space') {
-        if (document.hidden || document.querySelector('dialog[open], [aria-modal="true"]')) disarm();
+        if (!canStart) disarm();
         else start('space');
       }
     }

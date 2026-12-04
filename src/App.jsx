@@ -161,11 +161,11 @@ export default function App() {
     <Sidebar page={page} navigate={navigate} showModal={showModal} favorites={favorites} done={done} mobile={mobile} close={()=>setMobile(false)}/>
     <div className="main-shell">
       <header className="topbar"><div className="breadcrumbs"><IconButton className="hamburger" icon={Menu} label="打开导航" onClick={()=>setMobile(true)}/><House size={15}/><span>学习空间</span><ChevronRight size={13}/><strong>{pageLabel}</strong></div>
-        <div className="top-actions"><span className="cube-type"><Grid2X2 size={14}/>三阶魔方 <b>3×3×3</b></span><i/><IconButton icon={CircleHelp} label="转动记号帮助" onClick={()=>showModal('notation')}/></div>
+        <div className="top-actions">{page==='practice' && <IconButton icon={Keyboard} label="快捷键" onClick={()=>showModal('shortcuts')}/>}<span className="cube-type"><Grid2X2 size={14}/>三阶魔方 <b>3×3×3</b></span><i/><IconButton icon={CircleHelp} label="转动记号帮助" onClick={()=>showModal('notation')}/></div>
       </header>
       <main>
-        <div className="page-heading"><div><h1>{page==='studio'?'CFOP 公式工作台':pageLabel}</h1><p>{page==='studio'?stageDescription[item.stage]:page==='solver'?'录入当前配色，查看逐步还原过程。':page==='practice'?'手动转动魔方，或练习自定义公式。':'已收藏的公式与案例'}</p></div>
-          <button className="shortcut-button" onClick={()=>showModal('shortcuts')}><Keyboard size={16}/>快捷键</button></div>
+        {page==='practice' ? <h1 className="visually-hidden">自由练习</h1> : <div className="page-heading"><div><h1>{page==='studio'?'CFOP 公式工作台':pageLabel}</h1><p>{page==='studio'?stageDescription[item.stage]:page==='solver'?'录入当前配色，查看逐步还原过程。':'已收藏的公式与案例'}</p></div>
+          <button className="shortcut-button" onClick={()=>showModal('shortcuts')}><Keyboard size={16}/>快捷键</button></div>}
         {page==='studio'&&<>
           <StageTabs stage={item.stage} change={stage=>{if(stage!==item.stage)setSelected((stage==='OLL'?algorithms.find(a=>a.id===INITIAL):algorithms.find(a=>a.stage===stage)).id);}}/>
           <div ref={playerAnchor}><CasePlayer key={selected} item={item} start={startOf[selected]} favored={favorites.includes(selected)} onFavorite={()=>toggleFavorite(selected)} onFinish={()=>setDone(old=>old.includes(selected)?old:[...old,selected])}/></div>
