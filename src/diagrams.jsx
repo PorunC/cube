@@ -56,7 +56,7 @@ const PLL_CORNER_SLOTS = [
   { slot: 'UFL', sides: ['F', 'L'], stickers: [6, 18, 38], point: [14.2, 37.6] },
 ];
 
-function pllPieceMoves(facelets) {
+function pllArrows(facelets) {
   const edges = PLL_EDGE_SLOTS.flatMap(source => {
     const side = source.stickers.map(index => facelets[index]).find(face => face !== 'U');
     const target = PLL_EDGE_SLOTS.find(candidate => candidate.side === side);
@@ -72,10 +72,15 @@ function pllPieceMoves(facelets) {
       ? [{ type: 'corner', from: source.slot, to: target.slot, start: source.point, end: target.point }]
       : [];
   });
-  return [...edges, ...corners];
+  const moves = [...edges, ...corners];
+  return moves.flatMap((move, index) => {
+    const reverse = moves.findIndex(other => other.from === move.to && other.to === move.from);
+    if (reverse >= 0 && reverse < index) return [];
+    return [{ ...move, bidirectional: reverse >= 0 }];
+  });
 }
 
-function arrowPath(move, reciprocal) {
+function arrowPath(move) {
   const [startX, startY] = move.start;
   const [endX, endY] = move.end;
   const dx = endX - startX;
@@ -83,32 +88,30 @@ function arrowPath(move, reciprocal) {
   const length = Math.hypot(dx, dy);
   const ux = dx / length;
   const uy = dy / length;
-  const lane = reciprocal ? 1.5 : 0;
-  const laneX = -uy * lane;
-  const laneY = ux * lane;
-  return `M ${startX + ux * 2 + laneX} ${startY + uy * 2 + laneY} L ${endX - ux * 3 + laneX} ${endY - uy * 3 + laneY}`;
+  const endInset = move.bidirectional ? 2 : 3;
+  return `M ${startX + ux * 2} ${startY + uy * 2} L ${endX - ux * endInset} ${endY - uy * endInset}`;
 }
 
 function PllPermutationDiagram({ facelets, caseId, compact }) {
   const markerPrefix = useId().replaceAll(':', '');
   const edgeMarker = markerPrefix + '-edge';
   const cornerMarker = markerPrefix + '-corner';
-  const moves = pllPieceMoves(facelets);
+  const arrows = pllArrows(facelets);
   const color = index => COLORS[facelets[index]];
-  const list = moves.map(move => <li key={move.type + move.from}>
+  const list = arrows.map(move => <li key={move.type + move.from}>
     <span className={'pll-move-type ' + move.type}>{move.type === 'edge' ? '棱' : '角'}</span>
-    <code>{move.from}<span>→</span>{move.to}</code>
+    <code>{move.from}<span>{move.bidirectional ? '↔' : '→'}</span>{move.to}</code>
   </li>);
 
   return <div className={'pll-permutation-diagram ' + (compact ? 'compact' : 'full')}>
     <svg viewBox="0 0 76 52" role="img"
-      aria-label={caseId + ' 顶层换位图，箭头从当前块位置指向目标位置'}>
-      <title>{caseId} 顶层棱角块换位方向</title>
+      aria-label={caseId + ' 顶层换位图，双向箭头表示两块互换，单向箭头指向目标位置'}>
+      <title>{caseId + ' 顶层棱角块换位方向'}</title>
       <defs>
-        <marker id={edgeMarker} markerWidth="4" markerHeight="4" refX="3.4" refY="2" orient="auto">
+        <marker id={edgeMarker} markerWidth="4" markerHeight="4" refX="3.4" refY="2" orient="auto-start-reverse">
           <path d="M 0 0 L 4 2 L 0 4 Z" fill="#7457c1"/>
         </marker>
-        <marker id={cornerMarker} markerWidth="4" markerHeight="4" refX="3.4" refY="2" orient="auto">
+        <marker id={cornerMarker} markerWidth="4" markerHeight="4" refX="3.4" refY="2" orient="auto-start-reverse">
           <path d="M 0 0 L 4 2 L 0 4 Z" fill="#168b7b"/>
         </marker>
       </defs>
@@ -121,16 +124,15 @@ function PllPermutationDiagram({ facelets, caseId, compact }) {
         <rect x="3.7" y={9+i*11.7} width="3" height="10.4" rx=".8" fill={color(36+i)}/>
         <rect x="45.2" y={9+i*11.7} width="3" height="10.4" rx=".8" fill={color(11-i)}/>
       </React.Fragment>)}
-      {moves.map(move => {
-        const reciprocal = moves.some(candidate => candidate.type === move.type &&
-          candidate.from === move.to && candidate.to === move.from);
+      {arrows.map(move => {
+        const marker = `url(#${move.type === 'edge' ? edgeMarker : cornerMarker})`;
         return <path key={move.type + move.from}
-        data-piece-type={move.type} data-from-slot={move.from} data-to-slot={move.to}
-        d={arrowPath(move, reciprocal)} fill="none"
-        stroke={move.type === 'edge' ? '#6748b2' : '#087b70'} strokeWidth="1.35"
-        strokeLinecap="round" markerEnd={`url(#${move.type === 'edge' ? edgeMarker : cornerMarker})`}>
-        <title>{move.type === 'edge' ? '棱' : '角'} {move.from} → {move.to}</title>
-      </path>;
+          data-piece-type={move.type} data-from-slot={move.from} data-to-slot={move.to}
+          d={arrowPath(move)} fill="none"
+          stroke={move.type === 'edge' ? '#6748b2' : '#087b70'} strokeWidth="1.35"
+          strokeLinecap="round" markerStart={move.bidirectional ? marker : undefined} markerEnd={marker}>
+          <title>{`${move.type === 'edge' ? '棱' : '角'} ${move.from} ${move.bidirectional ? '↔' : '→'} ${move.to}`}</title>
+        </path>;
       })}
       <path d="M 55 17 H 63" stroke="#6748b2" strokeWidth="1.3" markerEnd={`url(#${edgeMarker})`}/>
       <text x="66" y="19.5" fill="#c9b6f3" fontSize="7.5">棱</text>
