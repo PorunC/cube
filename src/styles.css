@@ -167,6 +167,15 @@ h1 { font-size: 30px; line-height: 1.3; font-weight: 680; }
 .pll-permutation-diagram.compact svg { display: block; width: 72px; height: auto; overflow: visible; }
 .pll-permutation-diagram.full { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 10px; border: 1px solid #35343c; border-radius: 6px; background: #191a20; }
 .pll-permutation-diagram.full svg { display: block; flex: none; width: 220px; height: auto; overflow: visible; }
+.pll-permutation-diagram.pll-cycles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.pll-cycles figure { min-width: 0; margin: 0; text-align: center; }
+.pll-permutation-diagram.pll-cycles figure svg { width: min(100%,132px); height: auto; margin: 0 auto; }
+.pll-cycles figcaption { display: grid; justify-items: center; gap: 3px; font-size: 12px; }
+.pll-cycles figcaption.edge { color: #c9b6f3; }
+.pll-cycles figcaption.corner { color: #85d7c8; }
+.pll-cycles code { font: 11px/1.5 var(--mono); color: #d8d5df; }
+.pll-cycles.compact figcaption { font-size: 9px; line-height: 1; }
+.diagram.diagram-pll:has(.pll-cycles) { width: 86px; max-width: 45%; }
 .case-diagram-card.full { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 10px; border: 1px solid #35343c; border-radius: 6px; background: #191a20; }
 .case-diagram-art { flex: none; display: grid; place-items: center; }
 .case-diagram-art.cube { width: 148px; }

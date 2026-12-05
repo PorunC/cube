@@ -92,21 +92,13 @@ function arrowPath(move) {
   return `M ${startX + ux * 2} ${startY + uy * 2} L ${endX - ux * endInset} ${endY - uy * endInset}`;
 }
 
-function PllPermutationDiagram({ facelets, caseId, compact }) {
+function PllBoard({ facelets, arrows, label, legend = false }) {
   const markerPrefix = useId().replaceAll(':', '');
   const edgeMarker = markerPrefix + '-edge';
   const cornerMarker = markerPrefix + '-corner';
-  const arrows = pllArrows(facelets);
   const color = index => COLORS[facelets[index]];
-  const list = arrows.map(move => <li key={move.type + move.from}>
-    <span className={'pll-move-type ' + move.type}>{move.type === 'edge' ? '棱' : '角'}</span>
-    <code>{move.from}<span>{move.bidirectional ? '↔' : '→'}</span>{move.to}</code>
-  </li>);
-
-  return <div className={'pll-permutation-diagram ' + (compact ? 'compact' : 'full')}>
-    <svg viewBox="0 0 76 52" role="img"
-      aria-label={caseId + ' 顶层换位图，双向箭头表示两块互换，单向箭头指向目标位置'}>
-      <title>{caseId + ' 顶层棱角块换位方向'}</title>
+  return <svg viewBox={legend ? '0 0 76 52' : '0 0 52 52'} role="img" aria-label={label}>
+      <title>{label}</title>
       <defs>
         <marker id={edgeMarker} markerWidth="4" markerHeight="4" refX="3.4" refY="2" orient="auto-start-reverse">
           <path d="M 0 0 L 4 2 L 0 4 Z" fill="#7457c1"/>
@@ -134,11 +126,45 @@ function PllPermutationDiagram({ facelets, caseId, compact }) {
           <title>{`${move.type === 'edge' ? '棱' : '角'} ${move.from} ${move.bidirectional ? '↔' : '→'} ${move.to}`}</title>
         </path>;
       })}
-      <path d="M 55 17 H 63" stroke="#6748b2" strokeWidth="1.3" markerEnd={`url(#${edgeMarker})`}/>
-      <text x="66" y="19.5" fill="#c9b6f3" fontSize="7.5">棱</text>
-      <path d="M 55 34 H 63" stroke="#087b70" strokeWidth="1.3" markerEnd={`url(#${cornerMarker})`}/>
-      <text x="66" y="36.5" fill="#85d7c8" fontSize="7.5">角</text>
-    </svg>
+      {legend && arrows.some(a => a.type === 'edge') && <g>
+        <path d="M 55 17 H 63" stroke="#6748b2" strokeWidth="1.3" markerEnd={`url(#${edgeMarker})`}/>
+        <text x="66" y="19.5" fill="#c9b6f3" fontSize="7.5">棱</text>
+      </g>}
+      {legend && arrows.some(a => a.type === 'corner') && <g>
+        <path d="M 55 34 H 63" stroke="#087b70" strokeWidth="1.3" markerEnd={`url(#${cornerMarker})`}/>
+        <text x="66" y="36.5" fill="#85d7c8" fontSize="7.5">角</text>
+      </g>}
+    </svg>;
+}
+
+function PllPermutationDiagram({ facelets, caseId, compact }) {
+  const arrows = pllArrows(facelets);
+  const classes = 'pll-permutation-diagram ' + (compact ? 'compact' : 'full');
+  const edges = arrows.filter(a => a.type === 'edge');
+  const corners = arrows.filter(a => a.type === 'corner');
+  if (edges.length === 3 && corners.length === 3) {
+    return <div className={classes + ' pll-cycles'}>{[edges, corners].map(cycle => {
+      const first = cycle[0];
+      const next = cycle.find(a => a.from === first.to);
+      const kind = first.type === 'edge' ? '棱' : '角';
+      const route = [first.from, first.to, next.to, first.from].join(' → ');
+      return <figure key={first.type}>
+        <PllBoard facelets={facelets} arrows={cycle} label={caseId + ' ' + kind + '块循环 ' + route}/>
+        <figcaption className={first.type}>
+          <span>{compact ? kind : kind + '块循环'}</span>
+          {!compact && <code>{route}</code>}
+        </figcaption>
+      </figure>;
+    })}</div>;
+  }
+  const list = arrows.map(move => <li key={move.type + move.from}>
+    <span className={'pll-move-type ' + move.type}>{move.type === 'edge' ? '棱' : '角'}</span>
+    <code>{move.from}<span>{move.bidirectional ? '↔' : '→'}</span>{move.to}</code>
+  </li>);
+
+  return <div className={classes}>
+    <PllBoard facelets={facelets} arrows={arrows} legend
+      label={caseId + ' 顶层换位图，双向箭头表示两块互换，单向箭头指向目标位置'}/>
     {!compact && <div className="pll-move-list" aria-label="棱块与角块的目标位置">
       <strong>换位方向</strong>
       {list.length ? <ul>{list}</ul> : <span className="pll-move-list-empty">顶层块已归位</span>}

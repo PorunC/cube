@@ -114,28 +114,29 @@ const oll = [
   ["角块已定向", "R U R' U' M' U R U' r'"],
 ];
 
+// Include final AUF so each diagram shows the aligned permutation (CubeSkills PLL sheet).
 const pll = [
   ["Ua", "仅换棱", "M2 U M U2 M' U M2"],
   ["Ub", "仅换棱", "M2 U' M U2 M' U' M2"],
   ["H", "仅换棱", "M2 U M2 U2 M2 U M2"],
-  ["Z", "仅换棱", "M' U M2 U M2 U M' U2 M2"],
+  ["Z", "仅换棱", "M' U M2 U M2 U M' U2 M2 U'"],
   ["Aa", "仅换角", "x R' U R' D2 R U' R' D2 R2 x'"],
   ["Ab", "仅换角", "x R2 D2 R U R' D2 R U' R x'"],
   ["E", "仅换角", "x' R U' R' D R U R' D' R U R' D R U' R' D' x"],
   ["T", "邻角互换", "R U R' U' R' F R2 U' R' U' R U R' F'"],
   ["F", "邻角互换", "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R"],
   ["Ja", "邻角互换", "x R2 F R F' R U2 r' U r U2 x'"],
-  ["Jb", "邻角互换", "R U R' F' R U R' U' R' F R2 U' R'"],
-  ["Ra", "邻角互换", "R U' R' U' R U R D R' U' R D' R' U2 R'"],
-  ["Rb", "邻角互换", "R2 F R U R U' R' F' R U2 R' U2 R"],
+  ["Jb", "邻角互换", "R U R' F' R U R' U' R' F R2 U' R' U'"],
+  ["Ra", "邻角互换", "R U' R' U' R U R D R' U' R D' R' U2 R' U'"],
+  ["Rb", "邻角互换", "R2 F R U R U' R' F' R U2 R' U2 R U"],
   ["Y", "对角互换", "F R U' R' U' R U R' F' R U R' U' R' F R F'"],
   ["V", "对角互换", "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2"],
   ["Na", "对角互换", "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'"],
   ["Nb", "对角互换", "R' U R U' R' F' U' F R U R' F R' F' R U' R"],
-  ["Ga", "G 组置换", "R2 U R' U R' U' R U' R2 U' D R' U R D'"],
-  ["Gb", "G 组置换", "R' U' R U D' R2 U R' U R U' R U' R2 D"],
-  ["Gc", "G 组置换", "R2 U' R U' R U R' U R2 U D' R U' R' D"],
-  ["Gd", "G 组置换", "R U R' U' D R2 U' R U' R' U R' U R2 D'"],
+  ["Ga", "G 组置换", "R2 U R' U R' U' R U' R2 U' D R' U R D' U"],
+  ["Gb", "G 组置换", "R' U' R U D' R2 U R' U R U' R U' R2 D U'"],
+  ["Gc", "G 组置换", "R2 U' R U' R U R' U R2 U D' R U' R' D U'"],
+  ["Gd", "G 组置换", "R U R' U' D R2 U' R U' R' U R' U R2 D' U"],
 ];
 
 function numberedCases(stage, records) {
